@@ -1,5 +1,9 @@
 # Ecosistema Raspberry Pi: Django, PostgreSQL y Hardware Arduino
 
+> **Nueva arquitectura (2026):** la Raspberry Pi ahora ejecuta el agente Python [`edge_pi/`](../edge_pi/README.md):
+> pantalla HDMI para el niño, cámara transmitida por WiFi al backend, audio, luces (ESP32) y peluche (Arduino).
+> Este documento describe el **sistema heredado** de la SD original, que se conserva intacta como respaldo.
+
 Este documento describe la arquitectura, servicios, base de datos pedagógica y protocolo de hardware alojados en la **Raspberry Pi** (`/home/pi` y `/home/pi/proyectos`), así como su integración con el backend moderno de Inteligencia Artificial (**FastAPI**) y la aplicación interactiva (**Godot 4**).
 
 ---

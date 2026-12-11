@@ -630,11 +630,37 @@ func _construir_vista_estadisticas(stats: Dictionary):
 
 	var btn_rep = _crear_boton_svg("Abrir Reporte PDF / HTML", Vector2(360, 60), 20, func(c: PanelContainer):
 		_animar_click(c, func():
-			_btn_bloqueado = false
-			OS.shell_open(Config.HTTP_REPORTE_HTML + str(nn_id) + "/html")
+			_abrir_reporte_seguro(nn_id)
 		)
 	)
 	center_btn.add_child(btn_rep)
+
+
+func _abrir_reporte_seguro(nn_id: int) -> void:
+	var http = HTTPRequest.new()
+	add_child(http)
+	http.request_completed.connect(func(result: int, code: int, _h: PackedStringArray, body: PackedByteArray):
+		http.queue_free()
+		_btn_bloqueado = false
+		if result == HTTPRequest.RESULT_SUCCESS and code == 200:
+			var data = JSON.parse_string(body.get_string_from_utf8())
+			if data is Dictionary and data.has("url_relativa"):
+				OS.shell_open(Config.HTTP_BASE + str(data["url_relativa"]))
+				return
+		_mostrar_alerta_amigable(
+			"Aviso de conexión",
+			"No se pudo generar el enlace seguro del reporte.\nPor favor, verifique las conexiones o contacte al administrador."
+		)
+	)
+	var url = Config.HTTP_REPORTE_HTML + str(nn_id) + "/enlace"
+	var err = http.request(url, SesionState.obtener_headers_json(true), HTTPClient.METHOD_POST, "{}")
+	if err != OK:
+		http.queue_free()
+		_btn_bloqueado = false
+		_mostrar_alerta_amigable(
+			"Aviso de conexión",
+			"Por favor, verifique las conexiones o contacte al administrador."
+		)
 
 # ---------------------------------------------------------------------------
 # Componentes visuales específicos de esta escena

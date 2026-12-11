@@ -77,19 +77,20 @@ func _construir_ui():
 	vbox_tarjetas.add_theme_constant_override("separation", 36)
 	panel_pc.add_child(vbox_tarjetas)
 
+	var usar_pi: bool = Config.USAR_PANTALLA_PI
 	vbox_tarjetas.add_child(_crear_tarjeta(
-		"Preguntas",
-		"Muestra pictogramas a Felpudo y realiza preguntas",
+		"Pictogramas" if usar_pi else "Preguntas",
+		"El niño muestra a Felpudo el pictograma que aparece en su pantalla" if usar_pi else "Muestra pictogramas a Felpudo y realiza preguntas",
 		"res://assets/iconos/preguntas.png",
 		MANDARINA,
-		"res://actividad_pictogramas.tscn"
+		"pi:pictogramas" if usar_pi else "res://actividad_pictogramas.tscn"
 	))
 	vbox_tarjetas.add_child(_crear_tarjeta(
 		"Reconocimiento del cuerpo",
 		"Realiza movimientos corporales indicados por Felpudo",
 		"res://assets/iconos/cuerpo.png",
 		TURQUESA,
-		"res://actividad_cuerpo.tscn"
+		"pi:cuerpo" if usar_pi else "res://actividad_cuerpo.tscn"
 	))
 
 # ---------------------------------------------------------------------------
@@ -234,6 +235,10 @@ func _crear_tarjeta(nombre: String, desc: String, icono: String, acento: Color, 
 func _abrir_actividad(card: PanelContainer, escena: String):
 	if _btn_bloqueado: return
 	_btn_bloqueado = true
+	# "pi:<actividad>" -> la actividad corre en la pantalla HDMI de la Raspberry Pi
+	if escena.begins_with("pi:"):
+		SesionState.actividad_pendiente = escena.substr(3)
+		escena = "res://monitor_sesion.tscn"
 	if _sfx_click: _sfx_click.play()
 	if not (has_node("/root/AnimManager") and AnimManager.activas):
 		await get_tree().create_timer(0.12).timeout

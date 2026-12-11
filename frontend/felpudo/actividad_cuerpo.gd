@@ -58,6 +58,13 @@ func _ready():
 	_construir_ui()
 	if has_node("/root/AnimManager"):
 		AnimManager.changed.connect(_on_anim_changed)
+	_conectar_ws()
+
+
+func _conectar_ws():
+	websocket = WebSocketPeer.new()
+	if has_node("/root/SesionState") and SesionState.esta_autenticado():
+		websocket.handshake_headers = PackedStringArray(["Authorization: Bearer " + SesionState.jwt_token])
 	websocket.connect_to_url(url)
 
 # ---------------------------------------------------------------------------
@@ -418,8 +425,7 @@ func _process(delta):
 		tiempo_reconexion -= delta
 		if tiempo_reconexion <= 0:
 			reconectando = false
-			websocket = WebSocketPeer.new()
-			websocket.connect_to_url(url)
+			_conectar_ws()
 		return
 
 	websocket.poll()

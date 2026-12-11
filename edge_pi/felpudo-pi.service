@@ -1,0 +1,23 @@
+[Unit]
+Description=Felpudo Pi (pantalla HDMI del niño, cámara, audio, luces y peluche)
+After=network-online.target sound.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=pi
+Group=pi
+SupplementaryGroups=video render audio input dialout i2c
+WorkingDirectory=/opt/felpudo-pi
+EnvironmentFile=-/etc/felpudo-pi.env
+# Pi OS Lite sin escritorio: pygame dibuja directo en la pantalla (KMS/DRM)
+Environment=SDL_VIDEODRIVER=kmsdrm
+Environment=SDL_AUDIODRIVER=alsa
+Environment=PYTHONUNBUFFERED=1
+Environment=FELPUDO_CACHE=/var/cache/felpudo-pi
+ExecStart=/usr/bin/python3 -m felpudo_pi
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

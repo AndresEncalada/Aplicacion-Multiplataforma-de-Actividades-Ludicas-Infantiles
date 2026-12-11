@@ -1,0 +1,7 @@
+# En la Raspberry Pi se instalan con apt (ver instalar.sh); este archivo sirve para probar en una PC.
+pygame>=2.1        # en Python >= 3.13 usar pygame-ce
+opencv-python-headless>=4.6
+numpy>=1.24
+websockets>=10.4
+pyserial>=3.5
+smbus2>=0.4        # solo en la Pi (batería UPS)

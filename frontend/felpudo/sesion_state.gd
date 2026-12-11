@@ -10,6 +10,7 @@ var alumno_actual: Dictionary = {}
 var sesion_activa_id: int = -1
 var ultimo_resumen_sesion: Dictionary = {}
 var modo_seleccion: String = "actividades" # "actividades" | "estadisticas"
+var actividad_pendiente: String = "" # "cuerpo" | "pictogramas" (monitor de la Raspberry Pi)
 
 
 func esta_autenticado() -> bool:

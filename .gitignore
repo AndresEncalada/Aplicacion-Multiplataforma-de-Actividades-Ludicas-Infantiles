@@ -2,10 +2,15 @@
 # BACKEND (Python / FastAPI)
 # =============================================================
 
-# Entornos virtuales
+# Entornos virtuales y variables de entorno locales
 backend/.venv/
 backend/venv/
 backend/env/
+.env
+backend/.env
+
+# Agente Python de la Raspberry Pi (caché local de recursos)
+edge_pi/.cache/
 
 # Modelos grandes — descargar con: uv run python scripts/instalar_modelos.py
 backend/modelos_whisper/
@@ -23,10 +28,13 @@ __pycache__/
 *.py[cod]
 *$py.class
 
-# Archivos temporales
+# Archivos temporales y bases locales
 *.zip
 *.wav
 debug_*.jpg
+*.db
+*.db-wal
+*.db-shm
 
 # =============================================================
 # FRONTEND (Godot 4)

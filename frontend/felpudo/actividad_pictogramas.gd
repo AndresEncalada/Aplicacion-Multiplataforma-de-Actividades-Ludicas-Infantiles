@@ -59,7 +59,7 @@ var btn_volver_act: Button
 
 func _ready():
 	print("🔌 Conectando al backend de pictogramas...")
-	websocket.connect_to_url(url)
+	_conectar_ws()
 
 	_tex_micro = load("res://assets/iconos/micro.png")
 	_font      = load(FONT_KFN)
@@ -70,6 +70,13 @@ func _ready():
 	_iniciar_wobble(btn_microfono)
 	if has_node("/root/AnimManager"):
 		AnimManager.changed.connect(_on_anim_changed)
+
+
+func _conectar_ws():
+	websocket = WebSocketPeer.new()
+	if has_node("/root/SesionState") and SesionState.esta_autenticado():
+		websocket.handshake_headers = PackedStringArray(["Authorization: Bearer " + SesionState.jwt_token])
+	websocket.connect_to_url(url)
 
 # ---------------------------------------------------------------------------
 # Audio
@@ -424,8 +431,7 @@ func _process(delta):
 		tiempo_reconexion -= delta
 		if tiempo_reconexion <= 0:
 			reconectando = false
-			websocket = WebSocketPeer.new()
-			websocket.connect_to_url(url)
+			_conectar_ws()
 		return
 
 	websocket.poll()

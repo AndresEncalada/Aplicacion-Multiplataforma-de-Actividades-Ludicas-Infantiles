@@ -116,6 +116,15 @@ class GameManager:
             "tiempo_respuesta": tiempo_tomado,
         }
     
+    def saltar_actividad(self):
+        """Pasa a la siguiente actividad tras un tiempo agotado (usado por el motor de sesión de la Pi)."""
+        if self.estado != "jugando":
+            return self.obtener_instruccion_actual()
+        self.indice_actividad_actual += 1
+        self.tiempo_inicio_actividad = time.time()
+        self.cooldown_hasta = time.time() + 2.0
+        return self.obtener_instruccion_actual()
+
     def completar_juego(self):
         self.estado = "terminado"
         return {"evento": "juego_completado", "mensaje": "Felicidades, completaste todas las actividades"}

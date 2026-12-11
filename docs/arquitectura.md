@@ -36,6 +36,40 @@
 
 ---
 
+## Flujo con Raspberry Pi (pantalla HDMI del niño)
+
+```
+┌──────────────────────┐  HTTP + /ws/monitor   ┌──────────────────────────────┐   /ws/pi (WiFi)    ┌──────────────────────────┐
+│ Tablet del profesor  │ ────────────────────▶ │ Backend FastAPI              │ ◀───────────────── │ Raspberry Pi 3B+ (edge_pi)│
+│ (Godot)              │ ◀──────────────────── │  services/motor_sesion.py    │   frames JPEG      │  cámara USB              │
+│ elige alumno y       │  eventos + preview    │  YOLO-Pose / ONNX            │ ─────────────────▶ │  pantalla HDMI (pygame)  │
+│ actividad, ve el     │                       │  services/pi_hub.py          │   escenas, audio,  │  voz espeak-ng           │
+│ progreso, cierra     │                       │  BD (PostgreSQL / SQLite)    │   luces, peluche   │  serial → ESP32/Arduino  │
+└──────────────────────┘                       └──────────────────────────────┘                    └──────────────────────────┘
+```
+
+1. El profesor elige alumno y actividad → `POST /api/sesion/iniciar` (o `POST /api/sesion/actividad`).
+2. `motor_sesion` ordena a la Pi la escena `instruccion` (pantalla + voz + `LUZ:INSTRUCCION` + código del peluche).
+3. La Pi transmite la cámara por `/ws/pi`; el backend ejecuta YOLO-Pose (cuerpo) u ONNX (pictogramas).
+4. Acierto → escena `celebracion` + `LUZ:EXITO` + `CC`; fallo → escena `animo` + `LUZ:FALLO` + `NA`. Todo se registra en la BD.
+5. La tablet recibe los eventos por `/ws/monitor`; al cerrar (`POST /api/sesion/finalizar`) la Pi vuelve a `espera`.
+
+| Endpoint | Uso |
+|---|---|
+| `WS /ws/pi?token=` | Conexión persistente de la Raspberry Pi (token `FELPUDO_PI_TOKEN`) |
+| `WS /ws/monitor?video=1` | Tablet: eventos JSON + vista previa JPEG (~5 fps) |
+| `POST /api/sesion/actividad` | `{"actividad": "cuerpo" \| "pictogramas"}` inicia o cambia la actividad |
+| `POST /api/sesion/actividad/detener` | Detiene la actividad sin cerrar la sesión |
+| `GET /api/sesion/actividad/estado` · `GET /api/pi/estado` | Diagnóstico del motor y de la Pi |
+| `GET /media/pictogramas/*`, `/media/sonidos/*` | Recursos que la Pi descarga para la pantalla |
+
+Eventos de `/ws/monitor`: `estado`, `pi_conectada`, `pi_desconectada`, `bateria_pi`, `actividad_iniciada`,
+`esperando_nino`, `nino_detectado`, `cuenta_regresiva`, `instruccion`, `acierto`, `fallo`, `pictograma_incorrecto`,
+`sin_video`, `video_recuperado`, `sensor_peluche`, `actividad_terminada`, `actividad_detenida`, `error`.
+Todos incluyen `aciertos`, `fallos` y `progreso`. Detalle del protocolo con la Pi: [`edge_pi/README.md`](../edge_pi/README.md).
+
+---
+
 ## Componentes del backend
 
 ### `main.py` — Servidor FastAPI
